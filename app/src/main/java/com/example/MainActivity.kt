@@ -97,6 +97,7 @@ import com.example.ui.theme.ObsidianBlack
 import com.example.ui.viewmodel.GreenMobViewModel
 import com.example.ui.viewmodel.UiState
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -122,6 +123,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        runCatching {
+            if (FirebaseApp.getApps(applicationContext).isEmpty()) {
+                FirebaseApp.initializeApp(applicationContext)
+            }
+        }
 
         networkMonitor = NetworkMonitor(applicationContext)
         adMobManager = AdMobManager(applicationContext)
@@ -162,13 +169,18 @@ private fun GreenMobRoot(
     val isOnline by networkMonitor.isOnline.collectAsStateWithLifecycle()
     var splashCompleted by rememberSaveable { mutableStateOf(false) }
 
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-    DisposableEffect(Unit) {
-        val listener = FirebaseAuth.AuthStateListener { auth ->
-            currentUser = auth.currentUser
+    val authInstance = remember { runCatching { Firebase.auth }.getOrNull() }
+    var currentUser by remember { mutableStateOf(authInstance?.currentUser) }
+    DisposableEffect(authInstance) {
+        if (authInstance == null) {
+            onDispose { }
+        } else {
+            val listener = FirebaseAuth.AuthStateListener { auth ->
+                currentUser = auth.currentUser
+            }
+            authInstance.addAuthStateListener(listener)
+            onDispose { authInstance.removeAuthStateListener(listener) }
         }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
     }
 
     // Mini Android system notification whenever connection drops

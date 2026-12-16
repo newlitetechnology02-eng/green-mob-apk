@@ -2,10 +2,13 @@ package com.example
 
 import android.content.Context
 import android.content.pm.PackageManager
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import com.google.firebase.FirebaseApp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -15,6 +18,9 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class ExampleRobolectricTest {
+
+  @get:Rule
+  val composeTestRule = createAndroidComposeRule<MainActivity>()
 
   @Test
   fun `read string from context`() {
@@ -35,14 +41,33 @@ class ExampleRobolectricTest {
   }
 
   @Test
-  fun `main activity launches without startup crash`() {
+  fun `main activity launches and renders splash ui`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     if (FirebaseApp.getApps(context).isEmpty()) {
       FirebaseApp.initializeApp(context)
     }
-    val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
-    val activity = controller.get()
-    assertNotNull(activity)
-    controller.pause().stop().destroy()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithText("GREENMOB").assertExists()
+    composeTestRule.mainClock.advanceTimeBy(2500L)
+    composeTestRule.waitForIdle()
+  }
+
+  @Test
+  fun `launcher icon and nodpi assets load cleanly`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    assertNotNull(context.getDrawable(R.mipmap.ic_launcher))
+    assertNotNull(context.getDrawable(R.mipmap.ic_launcher_round))
+    assertNotNull(context.getDrawable(R.drawable.ic_launcher_foreground))
+    assertNotNull(context.getDrawable(R.drawable.img_greenmob_logo_1797403270511))
+    assertNotNull(context.getDrawable(R.drawable.img_mlbb_diamonds_1797403271743))
+    assertNotNull(context.getDrawable(R.drawable.img_reward_hero_1797403270986))
+  }
+
+  @Test
+  fun `network monitor initializes and refreshes safely`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val monitor = com.example.network.NetworkMonitor(context)
+    monitor.refresh()
+    monitor.unregister()
   }
 }

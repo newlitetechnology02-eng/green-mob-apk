@@ -59,8 +59,8 @@ class AdMobManager(context: Context) {
                         loadRewarded()
                     }
                 }
-            } catch (e: Exception) {
-                Log.w(TAG, "MobileAds initialization warning: ${e.message}")
+            } catch (t: Throwable) {
+                Log.w(TAG, "MobileAds initialization warning: ${t.message}")
             }
         }
     }
@@ -88,9 +88,9 @@ class AdMobManager(context: Context) {
                         }
                     }
                 )
-            } catch (e: Exception) {
+            } catch (t: Throwable) {
                 isLoadingInterstitial = false
-                Log.w(TAG, "AdMob Interstitial load error: ${e.message}")
+                Log.w(TAG, "AdMob Interstitial load error: ${t.message}")
             }
         }
     }
@@ -118,9 +118,9 @@ class AdMobManager(context: Context) {
                         }
                     }
                 )
-            } catch (e: Exception) {
+            } catch (t: Throwable) {
                 isLoadingRewarded = false
-                Log.w(TAG, "AdMob Rewarded load error: ${e.message}")
+                Log.w(TAG, "AdMob Rewarded load error: ${t.message}")
             }
         }
     }
